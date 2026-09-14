@@ -9,8 +9,8 @@ BarModule {
 
     icon: Sys.batteryIcon
     iconColor: Sys.batteryCharging ? Theme.green
-             : Sys.battery <= 20 ? Theme.red
-             : Sys.battery <= 30 ? Theme.yellow
+             : Sys.battery <= 30 ? Theme.red
+             : Sys.battery <= 40 ? Theme.yellow
              : Qt.alpha(Theme.fg, 0.8)
 
     onClicked: mouse => {

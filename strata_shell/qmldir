@@ -8,6 +8,7 @@ Bar Bar.qml
 BarModule BarModule.qml
 Tags Tags.qml
 LayoutButton LayoutButton.qml
+LayoutPopup LayoutPopup.qml
 FluoriteScratchpads FluoriteScratchpads.qml
 Commands Commands.qml
 Media Media.qml

@@ -6,12 +6,15 @@ import QtQuick
 BarModule {
     id: root
 
-
-
     icon: (Wm.layouts[Wm.layoutIndex] ? Wm.layouts[Wm.layoutIndex].glyph : "")
     iconColor: Theme.primary
     iconOffsetX: 0
 
-    onClicked: Wm.cycleFluoriteLayout()
+    onClicked: popup.toggle()
     onScrolled: dir => Wm.cycleFluoriteLayout()
+
+    LayoutPopup {
+        id: popup
+        anchorItem: root
+    }
 }

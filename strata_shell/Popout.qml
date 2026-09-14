@@ -40,17 +40,19 @@ PopupWindow {
     readonly property bool isAtTop: card.isAtTop
     readonly property bool isAtBottom: card.isAtBottom
 
+    readonly property var currentScreen: root.screen ?? anchorItem?.Window?.window?.screen ?? (Quickshell.screens.length ? Quickshell.screens[0] : null)
+
     anchor.item: anchorItem
     // catcher mode: stretch the window over the screen from the bar edge (Config.leftBarWidth)
-    anchor.rect.x: catcher ? (anchorItem ? Config.leftBarWidth - anchorItem.mapToGlobal(0, 0).x : Config.leftBarWidth)
+    anchor.rect.x: catcher ? (anchorItem ? Config.leftBarWidth - anchorItem.mapToItem(null, 0, 0).x : Config.leftBarWidth)
                            : (anchorItem?.width ?? 0) + 12
-    anchor.rect.y: catcher ? (anchorItem ? -anchorItem.mapToGlobal(0, 0).y : 0)
+    anchor.rect.y: catcher ? (anchorItem ? -anchorItem.mapToItem(null, 0, 0).y : 0)
                            : 0
     implicitWidth: catcher
-        ? (Quickshell.screens.length ? Quickshell.screens[0].width - Config.leftBarWidth : 1920 - Config.leftBarWidth)
+        ? (currentScreen ? currentScreen.width - Config.leftBarWidth : 1920 - Config.leftBarWidth)
         : cardWidth
     implicitHeight: catcher
-        ? (Quickshell.screens.length ? Quickshell.screens[0].height : 1080)
+        ? (currentScreen ? currentScreen.height : 1080)
         : cardHeight
 
     // anchor's global position, captured at open time
@@ -135,7 +137,7 @@ PopupWindow {
         if (visible) {
             closing = false
             if (anchorItem) {
-                const p = anchorItem.mapToGlobal(0, 0)
+                const p = anchorItem.mapToItem(null, 0, 0)
                 ax = p.x
                 ay = p.y
             }
@@ -163,7 +165,7 @@ PopupWindow {
         Rectangle {
             id: card
 
-            readonly property real screenH: Quickshell.screens.length ? Quickshell.screens[0].height : 1200
+            readonly property real screenH: root.currentScreen ? root.currentScreen.height : 1080
             readonly property real minY: Config.enableFrameBars ? Config.topBarHeight : 0
             readonly property real maxY: screenH - (Config.enableFrameBars ? Config.bottomBarHeight : 0) - height
             readonly property bool isAtBottom: y >= maxY - 1

@@ -9,6 +9,8 @@ PanelWindow {
 
     anchors {
         bottom: true
+        left: true
+        right: true
     }
 
     implicitWidth: screen?.width ?? 1920

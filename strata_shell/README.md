@@ -10,8 +10,8 @@ Inspired by Fluorite's mineral and geometric aesthetics, Strata Shell provides a
 - **Smart OSD Suppression**: Automatic suppression of redundant volume OSD popups when adjusting volume directly from bar modules or popout sliders (`Sys.suppressVolumeOSD()`).
 - **Minimalist Vertical Popouts (`VolumePopup.qml` & `BatteryPopup.qml`)**: Sleek vertical cards (72x200px) matching the OSD aesthetic, featuring refined 10px progress/volume bars, percentage-only headers, and smooth handleless direct-drag volume controls.
 - **Vertical Bar Modules (`BarModule.qml`)**: Vertical stacking (`Column`) of module icons and labels (volume/battery percentages), maintaining fixed bar width (34px) while expanding vertically.
-- **Window Manager & Scratchpad Tracking**: Real-time tracking of Fluorite's 5 layouts (Cascade, DWM, Centered, Stacked, Scrolling) and active scratchpads.
-- **Full Control Centers**: Modular popouts for Wi-Fi, Volume/Microphone, Battery, MPRIS Media, Calendar, Quick settings, System Tray, and Notifications.
+- **Window Manager & Scratchpad Tracking**: Real-time tracking of Fluorite's 5 layouts (Cascade, DWM, Centered, Stacked, Scrolling) and active scratchpads. Includes interactive layout selection popup (`LayoutPopup.qml`) and direct scratchpad toggling by keysym/key via `fluoritectl`.
+- **Full Control Centers**: Modular popouts for Wi-Fi, Volume/Microphone, Battery, MPRIS Media, Calendar, Quick settings, System Tray, Notifications, and Layouts.
 
 > [!WARNING]
 > **Strata Shell is entirely vibe coded.** Expect spontaneous architectural decisions, experimental patterns, and unique features. Tweak, hack, and enjoy at your own vibe!
@@ -65,6 +65,7 @@ Strata Shell interfaces with several Unix tools to display and control the envir
 
 ### 1. Window Manager & IPC
 - **Fluorite**: Dynamic X11 window manager.
+- **`fluoritectl`**: CLI tool used to programmatically trigger actions in Fluorite, such as switching layouts (`change_layout`) or toggling specific scratchpads (`toggle_scratchpad_key`).
 - **`polybar-msg` (IPC bridge)**: Script placed in `~/.local/bin/polybar-msg` (with priority in `$PATH`). Since Fluorite emits `#fluorite_layout.hook.%d` actions, this bridge intercepts signals to update root X11 window properties:
   - `FLUORITE_LAYOUT`: active layout index.
   - `FLUORITE_SCRATCHPADS`: active scratchpads list and state (`[k]` = visible, `k` = hidden).

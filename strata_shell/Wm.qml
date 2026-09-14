@@ -223,8 +223,15 @@ Singleton {
     function cycleFluoriteLayout() {
         Quickshell.execDetached(["xdotool", "key", "--clearmodifiers", "Super+r"])
     }
-    function toggleScratchpad() {
-        Quickshell.execDetached(["xdotool", "key", "--clearmodifiers", "Super+ugrave"])
+    function changeFluoriteLayout(idx) {
+        Quickshell.execDetached(["/home/thomas/tools/Fluorite_Evo2/fluoritectl", "change_layout", String(idx)])
+    }
+    function toggleScratchpad(key) {
+        if (key) {
+            Quickshell.execDetached(["/home/thomas/tools/Fluorite_Evo2/fluoritectl", "toggle_scratchpad_key", String(key)])
+        } else {
+            Quickshell.execDetached(["xdotool", "key", "--clearmodifiers", "Super+ugrave"])
+        }
     }
 
     function openLauncher() {

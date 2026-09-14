@@ -10,6 +10,8 @@ PanelWindow {
 
     anchors {
         right: true
+        top: true
+        bottom: true
     }
 
     implicitWidth: Config.rightBarImplicitWidth
@@ -39,7 +41,7 @@ PanelWindow {
     // Top-right concave fillet (smoothly joins TopBar and RightBar)
     Shape {
         x: 0
-        y: Config.topBarHeight
+        y: 0
         width: Config.cornerRadius
         height: Config.cornerRadius
         preferredRendererType: Shape.CurveRenderer
@@ -63,7 +65,7 @@ PanelWindow {
     // Bottom-right concave fillet (smoothly joins BottomBar and RightBar)
     Shape {
         x: 0
-        y: root.height - Config.bottomBarHeight - Config.cornerRadius
+        y: root.height - Config.cornerRadius
         width: Config.cornerRadius
         height: Config.cornerRadius
         preferredRendererType: Shape.CurveRenderer

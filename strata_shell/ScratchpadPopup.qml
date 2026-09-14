@@ -153,6 +153,15 @@ Popout {
                             color: keyItem.padShown ? Theme.green : Theme.yellow
                         }
                     }
+
+                    MouseArea {
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            Wm.toggleScratchpad(keyItem.padKey)
+                        }
+                    }
                 }
             }
         }

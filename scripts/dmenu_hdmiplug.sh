@@ -29,7 +29,7 @@ FINAL_OPTIONS=$(printf "%s\nunplug" "${SORTED_OPTIONS}")
 OPT=$(printf "%s" "${FINAL_OPTIONS}" | dmenu -c -l 10 -p "HDMI-A-0: ") || exit 0
 
 if [ "$OPT" = "unplug" ]; then
-	xrandr --output HDMI-A-0 --off
+	xrandr --output HDMI-A-0 --off --output eDP --auto --primary
 	~/.fehbg
 	# sleep 3
 	# ~/tools/suckless_tools/scripts/multi_polybar.sh

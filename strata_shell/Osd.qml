@@ -269,7 +269,7 @@ XPanelWindow {
         if (!Sys.batteryCharging && pct <= 30) {
             if (!root._batLowWarned) {
                 root._batLowWarned = true
-                root.showOsd("󰂃", pct, "Battery Low", true, "", true, Theme.red)
+                root.showOsd("󰂃", 30, "Battery Low", true, "", true, Theme.red)
             }
         } else if (pct > 35 || Sys.batteryCharging) {
             root._batLowWarned = false
