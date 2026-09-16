@@ -136,7 +136,9 @@ Singleton {
 
     Timer {
         id: occRefresh
-        interval: 50
+        interval: 500
+        repeat: true
+        running: true
         onTriggered: {
             if (!occProc.running)
                 occProc.running = true
@@ -144,21 +146,41 @@ Singleton {
     }
 
     property int _occ: 0
+    property int _urg: 0
     Process {
         id: occProc
         command: ["sh", "-c",
             "ids=$(xprop -root _NET_CLIENT_LIST 2>/dev/null | grep -oE '0x[0-9a-f]+'); " +
-            "for id in $ids; do xprop -id $id _NET_WM_DESKTOP 2>/dev/null; done | sed -n 's/.*= \\([0-9]*\\).*/\\1/p'"]
+            "for id in $ids; do " +
+            "  dt=$(xprop -id $id _NET_WM_DESKTOP 2>/dev/null | sed -n 's/.*= \\([0-9]*\\).*/\\1/p'); " +
+            "  if [ -n \"$dt\" ]; then " +
+            "    hints=$(xprop -id $id WM_HINTS _NET_WM_STATE 2>/dev/null); " +
+            "    if echo \"$hints\" | grep -qiE 'urgent|_NET_WM_STATE_DEMANDS_ATTENTION'; then " +
+            "      echo \"$dt U\"; " +
+            "    else " +
+            "      echo \"$dt\"; " +
+            "    fi; " +
+            "  fi; " +
+            "done"]
         stdout: SplitParser {
             onRead: line => {
-                const ws = parseInt(line)
-                if (!isNaN(ws) && ws >= 0 && ws < root.tagCount)
+                const parts = line.trim().split(" ")
+                const ws = parseInt(parts[0])
+                if (!isNaN(ws) && ws >= 0 && ws < root.tagCount) {
                     root._occ |= (1 << ws)
+                    if (parts.length > 1 && parts[1] === "U")
+                        root._urg |= (1 << ws)
+                }
             }
         }
         onRunningChanged: {
-            if (running) root._occ = 0
-            else root.occtags = root._occ & ((1 << root.tagCount) - 1)
+            if (running) {
+                root._occ = 0
+                root._urg = 0
+            } else {
+                root.occtags = root._occ & ((1 << root.tagCount) - 1)
+                root.urgtags = root._urg & ((1 << root.tagCount) - 1)
+            }
         }
     }
 

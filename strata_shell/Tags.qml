@@ -26,8 +26,8 @@ Item {
                 readonly property bool hovered: mouseArea.containsMouse && !selected
 
                 anchors.horizontalCenter: parent.horizontalCenter
-                width: selected ? 8 : (occupied || hovered) ? 8 : 5
-                height: selected ? 22 : hovered ? 16 : occupied ? 8 : 5
+                width: (selected || urgent) ? 8 : (occupied || hovered) ? 8 : 5
+                height: selected ? 22 : (urgent || hovered) ? 16 : occupied ? 8 : 5
                 radius: width / 2
 
                 color: urgent ? Theme.red
