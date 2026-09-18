@@ -28,11 +28,11 @@ sed -i '/vim.cmd.color/c\vim.cmd.colorscheme("sakura")' ~/.config/nvim/lua/theme
 sed -i '/theme =/c\theme = "sakura"' ~/.config/helix/config.toml
 
 # Zed Editor
-sed -i '/"light":/c\"light": "Sakura Light",' ~/.config/zed/settings.json
+
+sed 's/"light":.*/"light": "Sakura Light",/; s/"dark":.*/"dark": "Sakura Light",/' ~/.config/zed/settings.json > /tmp/zed_tmp.json && cat /tmp/zed_tmp.json > ~/.config/zed/settings.json && rm /tmp/zed_tmp.json
 
 # Apply modifications
 cp /tmp/Xresources_switcher ~/.Xresources
 
 # Background
 feh --bg-fill ~/wallpapers/melange-new.jpg
-

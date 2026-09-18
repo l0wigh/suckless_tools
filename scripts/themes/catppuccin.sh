@@ -28,7 +28,8 @@ sed -i '/vim.cmd.color/c\vim.cmd.colorscheme("catppuccin-frappe")' ~/.config/nvi
 sed -i '/theme =/c\theme = "catppuccin_frappe"' ~/.config/helix/config.toml
 
 # Zed Editor
-sed -i '/"light":/c\"light": "Catppuccin Frappé",' ~/.config/zed/settings.json
+
+sed 's/"light":.*/"light": "Catppuccin Frappé",/; s/"dark":.*/"dark": "Catppuccin Frappé",/' ~/.config/zed/settings.json > /tmp/zed_tmp.json && cat /tmp/zed_tmp.json > ~/.config/zed/settings.json && rm /tmp/zed_tmp.json
 
 # Apply modifications
 cp /tmp/Xresources_switcher ~/.Xresources

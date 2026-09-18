@@ -28,7 +28,8 @@ sed -i '/vim.cmd.color/c\vim.cmd.colorscheme("tokyonight-storm")' ~/.config/nvim
 sed -i '/theme =/c\theme = "tokyonight_storm"' ~/.config/helix/config.toml
 
 # Zed Editor
-sed -i '/"light":/c\"light": "Tokyo Night Storm",' ~/.config/zed/settings.json
+
+sed 's/"light":.*/"light": "Tokyo Night Storm",/; s/"dark":.*/"dark": "Tokyo Night Storm",/' ~/.config/zed/settings.json > /tmp/zed_tmp.json && cat /tmp/zed_tmp.json > ~/.config/zed/settings.json && rm /tmp/zed_tmp.json
 
 # Apply modifications
 cp /tmp/Xresources_switcher ~/.Xresources

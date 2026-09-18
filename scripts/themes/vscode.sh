@@ -28,7 +28,8 @@ sed -i '/vim.cmd.color/c\vim.cmd.colorscheme("vscode")' ~/.config/nvim/lua/theme
 sed -i '/theme =/c\theme = "dark_plus"' ~/.config/helix/config.toml
 
 # Zed Editor
-sed -i '/"light":/c\"light": "VScode Dark Plus",' ~/.config/zed/settings.json
+
+sed 's/"light":.*/"light": "VScode Dark Plus",/; s/"dark":.*/"dark": "VScode Dark Plus",/' ~/.config/zed/settings.json > /tmp/zed_tmp.json && cat /tmp/zed_tmp.json > ~/.config/zed/settings.json && rm /tmp/zed_tmp.json
 
 # Apply modifications
 cp /tmp/Xresources_switcher ~/.Xresources

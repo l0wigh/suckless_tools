@@ -27,7 +27,8 @@ sed -i '/vim.cmd.color/c\vim.cmd.colorscheme("iceberg")' ~/.config/nvim/lua/them
 sed -i '/theme =/c\theme = "iceberg-dark"' ~/.config/helix/config.toml
 
 # Zed Editor
-sed -i '/"light":/c\"light": "Iceberg",' ~/.config/zed/settings.json
+
+sed 's/"light":.*/"light": "Iceberg",/; s/"dark":.*/"dark": "Iceberg",/' ~/.config/zed/settings.json > /tmp/zed_tmp.json && cat /tmp/zed_tmp.json > ~/.config/zed/settings.json && rm /tmp/zed_tmp.json
 
 # Apply modifications
 cp /tmp/Xresources_switcher ~/.Xresources

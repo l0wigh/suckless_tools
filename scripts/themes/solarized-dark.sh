@@ -27,7 +27,8 @@ sed -i '/vim.cmd.color/c\vim.cmd.colorscheme("solarized")' ~/.config/nvim/lua/th
 sed -i '/theme =/c\theme = "solarized-dark"' ~/.config/helix/config.toml
 
 # Zed Editor
-sed -i '/"light":/c\"light": "NeoSolarized Dark",' ~/.config/zed/settings.json
+
+sed 's/"light":.*/"light": "NeoSolarized Dark",/; s/"dark":.*/"dark": "NeoSolarized Dark",/' ~/.config/zed/settings.json > /tmp/zed_tmp.json && cat /tmp/zed_tmp.json > ~/.config/zed/settings.json && rm /tmp/zed_tmp.json
 
 # Apply modifications
 cp /tmp/Xresources_switcher ~/.Xresources

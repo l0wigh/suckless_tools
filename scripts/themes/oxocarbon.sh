@@ -27,7 +27,8 @@ sed -i '/vim.cmd.color/c\vim.cmd.colorscheme("oxocarbon")' ~/.config/nvim/lua/th
 sed -i '/theme =/c\theme = "oxocarbon"' ~/.config/helix/config.toml
 
 # Zed Editor
-sed -i '/"light":/c\"light": "Oxocarbon Dark (IBM Carbon)",' ~/.config/zed/settings.json
+
+sed 's/"light":.*/"light": "Oxocarbon Dark (IBM Carbon)",/; s/"dark":.*/"dark": "Oxocarbon Dark (IBM Carbon)",/' ~/.config/zed/settings.json > /tmp/zed_tmp.json && cat /tmp/zed_tmp.json > ~/.config/zed/settings.json && rm /tmp/zed_tmp.json
 
 # Apply modifications
 cp /tmp/Xresources_switcher ~/.Xresources

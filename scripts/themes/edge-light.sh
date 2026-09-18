@@ -24,7 +24,8 @@ sed -i '/vim.cmd("set/c\vim.cmd("set background=light")' ~/.config/nvim/lua/them
 sed -i '/vim.cmd.color/c\vim.cmd.colorscheme("edge")' ~/.config/nvim/lua/theme.lua
 
 # Zed Editor
-sed -i '/"light":/c\"light": "One Light",' ~/.config/zed/settings.json
+
+sed 's/"light":.*/"light": "One Light",/; s/"dark":.*/"dark": "One Light",/' ~/.config/zed/settings.json > /tmp/zed_tmp.json && cat /tmp/zed_tmp.json > ~/.config/zed/settings.json && rm /tmp/zed_tmp.json
 
 # Apply modifications
 cp /tmp/Xresources_switcher ~/.Xresources

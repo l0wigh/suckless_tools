@@ -43,4 +43,10 @@ Singleton {
     // Animations & Timing (ms)
     // ==========================================
     property int animDuration: 250
+
+    // ==========================================
+    // Theme Transition Animation
+    // ==========================================
+    // Options: "fade", "slide", "wipe", "zoom", "split", "drop", "flip", "spin", "ripple"
+    property string themeTransitionStyle: "ripple"
 }

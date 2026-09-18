@@ -35,3 +35,4 @@ WifiAuthDialog WifiAuthDialog.qml
 TopBar TopBar.qml
 BottomBar BottomBar.qml
 RightBar RightBar.qml
+ThemeTransition ThemeTransition.qml

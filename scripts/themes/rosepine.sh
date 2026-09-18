@@ -27,7 +27,8 @@ sed -i '/vim.cmd.color/c\vim.cmd.colorscheme("rose-pine")' ~/.config/nvim/lua/th
 sed -i '/theme =/c\theme = "rose_pine"' ~/.config/helix/config.toml
 
 # Zed Editor
-sed -i '/"light":/c\"light": "Rosé Pine",' ~/.config/zed/settings.json
+
+sed 's/"light":.*/"light": "Rosé Pine",/; s/"dark":.*/"dark": "Rosé Pine",/' ~/.config/zed/settings.json > /tmp/zed_tmp.json && cat /tmp/zed_tmp.json > ~/.config/zed/settings.json && rm /tmp/zed_tmp.json
 
 # Apply modifications
 cp /tmp/Xresources_switcher ~/.Xresources

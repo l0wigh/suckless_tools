@@ -27,7 +27,8 @@ sed -i '/vim.cmd.color/c\vim.cmd.colorscheme("gruvbox-baby")' ~/.config/nvim/lua
 sed -i '/theme =/c\theme = "gruvbox_baby"' ~/.config/helix/config.toml
 
 # Zed Editor
-sed -i '/"light":/c\"light": "Gruvbox Dark Hard",' ~/.config/zed/settings.json
+
+sed 's/"light":.*/"light": "Gruvbox Dark Hard",/; s/"dark":.*/"dark": "Gruvbox Dark Hard",/' ~/.config/zed/settings.json > /tmp/zed_tmp.json && cat /tmp/zed_tmp.json > ~/.config/zed/settings.json && rm /tmp/zed_tmp.json
 
 # Apply modifications
 cp /tmp/Xresources_switcher ~/.Xresources

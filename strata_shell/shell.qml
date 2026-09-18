@@ -46,4 +46,8 @@ ShellRoot {
         model: root.ready ? Quickshell.screens : []
         Osd {}
     }
+    Variants {
+        model: Quickshell.screens
+        ThemeTransition {}
+    }
 }
