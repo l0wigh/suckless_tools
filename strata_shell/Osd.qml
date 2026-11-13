@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Shapes
 import Quickshell
 import Quickshell.X11
 import Quickshell.Io
@@ -12,33 +11,86 @@ XPanelWindow {
     screen: modelData
 
     anchors {
-        top: true
+        bottom: true
     }
     margins {
-        top: Wm.activeWindowFullscreen ? 16 : (Config.enableFrameBars ? Config.topBarHeight : 0)
+        bottom: Wm.activeWindowFullscreen ? 32 : ((Config.enableFrameBars ? Config.bottomBarHeight : 0) + 24)
     }
 
-    implicitWidth: 272
+    implicitWidth: 300
     implicitHeight: root.targetHeight
     color: "transparent"
     exclusionMode: ExclusionMode.Ignore
     aboveWindows: true
     focusable: false
-    property bool osdVisible: false
+    visible: false
+
+    property bool closing: false
+    property var currentNotif: null
     property bool osdMuted: false
     property string osdLabel: "Volume"
     property string osdSubText: ""
     property bool hasProgressBar: true
     property color osdIconColor: Theme.accent
     property string osdImage: ""
+    property string osdIcon: "󰕾"
+    property int osdValue: 0
+    readonly property bool hasArt: root.osdImage !== ""
+    readonly property int targetHeight: (root.hasProgressBar || root.osdSubText !== "" || root.hasArt) ? 60 : 48
+
+    // ==========================================
+    // Animations
+    // ==========================================
 
     Timer {
         id: hideTimer
-        interval: 1800
-        onTriggered: root.osdVisible = false
+        interval: 2800
+        onTriggered: root.hideOsd()
     }
 
-    function showOsd(icon, val, label, isMuted, subText, showBar, iconColor, durationMs, imageUrl) {
+    ParallelAnimation {
+        id: enterAnim
+        NumberAnimation {
+            target: pill; property: "opacity"
+            from: 0; to: 1
+            duration: Config.animDuration
+            easing.type: Easing.OutCubic
+        }
+        NumberAnimation {
+            target: pill; property: "scale"
+            from: 0.88; to: 1.0
+            duration: Config.animDuration + 80
+            easing { type: Easing.OutBack; overshoot: 1.2 }
+        }
+    }
+
+    ParallelAnimation {
+        id: exitAnim
+        NumberAnimation {
+            target: pill; property: "opacity"
+            to: 0
+            duration: Config.animDuration - 50
+            easing.type: Easing.InCubic
+        }
+        NumberAnimation {
+            target: pill; property: "scale"
+            to: 0.92
+            duration: Config.animDuration - 50
+            easing.type: Easing.InCubic
+        }
+        onFinished: {
+            if (!root.closing) return   // race-condition guard
+            root.visible = false
+            root.closing = false
+        }
+    }
+
+    // ==========================================
+    // Show / Hide logic
+    // ==========================================
+
+    function showOsd(icon, val, label, isMuted, subText, showBar, iconColor, durationMs, imageUrl, notifItem) {
+        root.currentNotif = notifItem ?? null
         root.osdIcon = icon
         root.osdValue = val ?? 0
         root.osdLabel = label
@@ -47,12 +99,30 @@ XPanelWindow {
         root.hasProgressBar = showBar !== undefined ? showBar : true
         root.osdIconColor = iconColor ? iconColor : (root.osdMuted ? Theme.red : Theme.accent)
         root.osdImage = imageUrl ?? ""
-        root.osdVisible = true
-        hideTimer.interval = durationMs ?? 1800
+
+        hideTimer.interval = durationMs ?? 2800
         hideTimer.restart()
+
+        if (!root.visible || root.closing) {
+            root.closing = false
+            exitAnim.stop()
+            pill.opacity = 0
+            pill.scale = 0.88
+            root.visible = true
+            enterAnim.restart()
+        }
     }
 
-    // PulseAudio Volume watcher for OSD
+    function hideOsd() {
+        if (!root.visible || root.closing) return
+        root.closing = true
+        enterAnim.stop()
+        exitAnim.restart()
+    }
+
+    // ==========================================
+    // PulseAudio Volume watcher
+    // ==========================================
     property int _lastVol: -1
     property bool _lastMuted: false
     property bool _initDone: false
@@ -104,7 +174,9 @@ XPanelWindow {
         }
     }
 
-    // Backlight watcher for OSD
+    // ==========================================
+    // Backlight watcher
+    // ==========================================
     property int _lastBri: -1
     property bool _briInitDone: false
 
@@ -151,7 +223,9 @@ XPanelWindow {
         }
     }
 
-    // Wi-Fi watcher for OSD
+    // ==========================================
+    // Wi-Fi watcher
+    // ==========================================
     property bool _wifiBlocked: false
     property string _wifiState: ""
     property string _wifiSsid: ""
@@ -227,7 +301,9 @@ XPanelWindow {
         onTriggered: pollWifiTimer.restart()
     }
 
-    // Battery watcher for OSD
+    // ==========================================
+    // Battery watcher
+    // ==========================================
     property bool _batInitDone: false
     property bool _batLowWarned: false
     property bool _batHighWarned: false
@@ -256,7 +332,6 @@ XPanelWindow {
 
         const pct = Math.round(Sys.battery)
 
-        // Affichage OSD au changement d'état du secteur (branché / débranché)
         if (Sys.batteryCharging !== root._lastCharging) {
             root._lastCharging = Sys.batteryCharging
             const icon = Sys.batteryIcon
@@ -265,17 +340,15 @@ XPanelWindow {
             root.showOsd(icon, pct, label, false, "", true, color)
         }
 
-        // Low battery alert (discharging <= 30%)
         if (!Sys.batteryCharging && pct <= 30) {
             if (!root._batLowWarned) {
                 root._batLowWarned = true
-                root.showOsd("󰂃", 30, "Battery Low", true, "", true, Theme.red)
+                root.showOsd("󰂃", pct, "Battery Low", false, "", true, Theme.red)
             }
         } else if (pct > 35 || Sys.batteryCharging) {
             root._batLowWarned = false
         }
 
-        // High battery alert (charging >= 80%)
         if (Sys.batteryCharging && pct >= 80) {
             if (!root._batHighWarned) {
                 root._batHighWarned = true
@@ -286,7 +359,9 @@ XPanelWindow {
         }
     }
 
-    // Notifications watcher for OSD
+    // ==========================================
+    // Notifications watcher
+    // ==========================================
     Connections {
         target: Notifs
         function onNotificationArrived(item) {
@@ -296,7 +371,6 @@ XPanelWindow {
             const icon = isCrit ? "󰵚" : "󰂚"
             const color = isCrit ? Theme.red : Theme.accent
 
-            // Clean body: remove newlines, tags, collapse spaces
             let bodyText = (item.body || "").replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim()
             if (bodyText.length > 45)
                 bodyText = bodyText.slice(0, 42) + "…"
@@ -305,11 +379,13 @@ XPanelWindow {
             if (titleText.length > 30)
                 titleText = titleText.slice(0, 27) + "…"
 
-            root.showOsd(icon, 0, titleText, isCrit, bodyText, false, color, 3500)
+            root.showOsd(icon, 0, titleText, isCrit, bodyText, false, color, 3500, "", item)
         }
     }
 
-    // Media track change watcher for OSD
+    // ==========================================
+    // Media track change watcher
+    // ==========================================
     readonly property var activePlayer: {
         const ps = Mpris.players.values
         for (let i = 0; i < ps.length; i++)
@@ -372,194 +448,140 @@ XPanelWindow {
         wifiProc.running = true
     }
 
-    property string osdIcon: "󰕾"
-    property int osdValue: 0
-    readonly property bool hasArt: root.osdImage !== ""
-    readonly property int targetHeight: root.hasArt ? (root.hasProgressBar ? 92 : 60) : (root.hasProgressBar ? 82 : 60)
+    // ==========================================
+    // Visual: Floating pill
+    // ==========================================
 
-    visible: slide.y > -root.targetHeight
-
-    // OSD Card (styled as top bar popout flush with concave fillets)
     Rectangle {
-        id: card
-        width: 260
-        height: root.targetHeight
-        anchors.top: parent.top
-        anchors.horizontalCenter: parent.horizontalCenter
-        topLeftRadius: Wm.activeWindowFullscreen ? Config.popoutCornerRadius : 0
-        topRightRadius: Wm.activeWindowFullscreen ? Config.popoutCornerRadius : 0
-        bottomLeftRadius: Config.popoutCornerRadius
-        bottomRightRadius: Config.popoutCornerRadius
+        id: pill
+        anchors.fill: parent
+        radius: Config.popoutCornerRadius
         color: Theme.bg
-        border.width: 0
+        border.width: 1
+        border.color: Qt.alpha(Theme.fg, 0.08)
+        opacity: 0
+        scale: 0.88
 
-        transform: Translate {
-            id: slide
-            y: root.osdVisible ? 0 : -root.targetHeight
+        Behavior on color { ColorAnimation { duration: 250 } }
 
-            Behavior on y {
-                NumberAnimation {
-                    duration: Config.animDuration
-                    easing.type: root.osdVisible ? Easing.OutCubic : Easing.InCubic
-                }
-            }
-        }
-
-        // Top-left concave fillet (joins TopBar smoothly)
-        Shape {
-            visible: Config.enableFrameBars && !Wm.activeWindowFullscreen
-            anchors.right: parent.left
-            anchors.top: parent.top
-            anchors.topMargin: -1
-            width: Config.popoutCornerRadius
-            height: Config.popoutCornerRadius
-            preferredRendererType: Shape.CurveRenderer
-            ShapePath {
-                fillColor: Theme.bg
-                strokeColor: "transparent"
-                startX: 0
-                startY: 0
-                PathLine { x: Config.popoutCornerRadius; y: 0 }
-                PathLine { x: Config.popoutCornerRadius; y: Config.popoutCornerRadius }
-                PathArc {
-                    x: 0
-                    y: 0
-                    radiusX: Config.popoutCornerRadius
-                    radiusY: Config.popoutCornerRadius
-                    direction: PathArc.Counterclockwise
-                }
-            }
-        }
-
-        // Top-right concave fillet (joins TopBar smoothly)
-        Shape {
-            visible: Config.enableFrameBars && !Wm.activeWindowFullscreen
-            anchors.left: parent.right
-            anchors.top: parent.top
-            anchors.topMargin: -1
-            width: Config.popoutCornerRadius
-            height: Config.popoutCornerRadius
-            preferredRendererType: Shape.CurveRenderer
-            ShapePath {
-                fillColor: Theme.bg
-                strokeColor: "transparent"
-                startX: Config.popoutCornerRadius
-                startY: 0
-                PathLine { x: 0; y: 0 }
-                PathLine { x: 0; y: Config.popoutCornerRadius }
-                PathArc {
-                    x: Config.popoutCornerRadius
-                    y: 0
-                    radiusX: Config.popoutCornerRadius
-                    radiusY: Config.popoutCornerRadius
-                    direction: PathArc.Clockwise
-                }
-            }
-        }
-
-        Column {
+        MouseArea {
             anchors.fill: parent
-            anchors.margins: 10
-            spacing: 8
+            hoverEnabled: true
+            cursorShape: root.currentNotif ? Qt.PointingHandCursor : Qt.ArrowCursor
+            onEntered: {
+                if (root.currentNotif) hideTimer.stop()
+            }
+            onExited: {
+                if (root.currentNotif) hideTimer.restart()
+            }
+            onClicked: {
+                if (root.currentNotif) {
+                    Notifs.invokeDefault(root.currentNotif)
+                    root.currentNotif = null
+                }
+                root.hideOsd()
+            }
+        }
 
-            // Top row: icon/art + title + percentage
+        Item {
+            anchors.fill: parent
+            anchors.leftMargin: 20
+            anchors.rightMargin: 20
+
+            // Icon or album art
             Item {
-                width: parent.width
-                height: root.hasArt ? 40 : 24
+                id: iconBox
+                anchors.left: parent.left
+                anchors.verticalCenter: parent.verticalCenter
+                width: root.hasArt ? 36 : 24
+                height: root.hasArt ? 36 : 24
 
-                Item {
-                    id: iconBox
-                    width: root.hasArt ? 40 : 24
-                    height: root.hasArt ? 40 : 24
-                    anchors.left: parent.left
-                    anchors.verticalCenter: parent.verticalCenter
+                Text {
+                    anchors.centerIn: parent
+                    visible: !root.hasArt || artImage.status !== Image.Ready
+                    text: root.osdIcon
+                    color: root.osdIconColor
+                    font.family: Theme.iconFontFamily
+                    font.pixelSize: Theme.cardIconSize + 1
+                }
 
-                    Text {
-                        anchors.centerIn: parent
-                        visible: !root.hasArt || artImage.status !== Image.Ready
-                        text: root.osdIcon
-                        color: root.osdIconColor
-                        font.family: Theme.iconFontFamily
-                        font.pixelSize: Theme.cardIconSize + 1
-                    }
+                Rectangle {
+                    anchors.fill: parent
+                    radius: 6
+                    clip: true
+                    color: Qt.alpha(Theme.fg, 0.08)
+                    visible: root.hasArt && artImage.status === Image.Ready
 
-                    Rectangle {
+                    Image {
+                        id: artImage
                         anchors.fill: parent
-                        radius: 6
-                        clip: true
-                        color: Qt.alpha(Theme.fg, 0.08)
-                        visible: root.hasArt && artImage.status === Image.Ready
-
-                        Image {
-                            id: artImage
-                            anchors.fill: parent
-                            source: root.osdImage
-                            fillMode: Image.PreserveAspectCrop
-                            asynchronous: true
-                        }
+                        source: root.osdImage
+                        fillMode: Image.PreserveAspectCrop
+                        asynchronous: true
                     }
+                }
+            }
+
+            // Percentage (right side)
+            Text {
+                id: pctText
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                visible: root.hasProgressBar
+                text: root.osdMuted ? "0%" : root.osdValue + "%"
+                color: root.osdIconColor
+                font.family: Theme.fontFamily
+                font.pixelSize: Theme.cardTextSize + 1
+                font.bold: true
+            }
+
+            // Label, subtitle, progress bar
+            Column {
+                anchors.left: iconBox.right
+                anchors.leftMargin: 10
+                anchors.right: pctText.visible ? pctText.left : parent.right
+                anchors.rightMargin: pctText.visible ? 8 : 0
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 3
+
+                Text {
+                    width: parent.width
+                    text: root.osdLabel
+                    color: Theme.fg
+                    font.family: Theme.fontFamily
+                    font.pixelSize: Theme.cardTitleSize
+                    font.bold: true
+                    elide: Text.ElideRight
+                    maximumLineCount: 1
                 }
 
                 Text {
-                    id: pctText
-                    anchors.right: parent.right
-                    anchors.verticalCenter: parent.verticalCenter
-                    visible: root.hasProgressBar
-                    text: root.osdMuted ? "0%" : root.osdValue + "%"
-                    color: root.osdIconColor
+                    width: parent.width
+                    visible: root.osdSubText !== ""
+                    text: root.osdSubText
+                    color: Qt.alpha(Theme.fg, 0.65)
                     font.family: Theme.fontFamily
-                    font.pixelSize: Theme.cardTextSize + 1
-                    font.bold: true
+                    font.pixelSize: 11
+                    elide: Text.ElideRight
+                    maximumLineCount: 1
                 }
-
-                Column {
-                    anchors.left: iconBox.right
-                    anchors.leftMargin: 10
-                    anchors.right: pctText.visible ? pctText.left : parent.right
-                    anchors.rightMargin: 8
-                    anchors.verticalCenter: parent.verticalCenter
-                    spacing: 2
-
-                    Text {
-                        width: parent.width
-                        text: root.osdLabel
-                        color: Theme.fg
-                        font.family: Theme.fontFamily
-                        font.pixelSize: Theme.cardTitleSize
-                        font.bold: true
-                        elide: Text.ElideRight
-                        maximumLineCount: 1
-                    }
-
-                    Text {
-                        width: parent.width
-                        visible: root.osdSubText !== ""
-                        text: root.osdSubText
-                        color: Qt.alpha(Theme.fg, 0.65)
-                        font.family: Theme.fontFamily
-                        font.pixelSize: 11
-                        elide: Text.ElideRight
-                        maximumLineCount: 1
-                    }
-                }
-            }
-
-            // Progress bar (10px height, radius 5px matching Popout)
-            Rectangle {
-                visible: root.hasProgressBar
-                width: parent.width
-                height: 10
-                radius: 5
-                color: Qt.alpha(Theme.fg, 0.12)
 
                 Rectangle {
-                    anchors.left: parent.left
-                    anchors.top: parent.top
-                    anchors.bottom: parent.bottom
-                    width: parent.width * Math.min(1, Math.max(0, root.osdMuted ? 0 : root.osdValue / 100))
-                    radius: 5
-                    color: root.osdIconColor
-                    Behavior on width { NumberAnimation { duration: Config.animDuration } }
+                    visible: root.hasProgressBar
+                    width: parent.width
+                    height: 6
+                    radius: 3
+                    color: Qt.alpha(Theme.fg, 0.12)
+
+                    Rectangle {
+                        anchors.left: parent.left
+                        anchors.top: parent.top
+                        anchors.bottom: parent.bottom
+                        width: parent.width * Math.min(1, Math.max(0, root.osdMuted ? 0 : root.osdValue / 100))
+                        radius: 3
+                        color: root.osdIconColor
+                        Behavior on width { NumberAnimation { duration: Config.animDuration } }
+                    }
                 }
             }
         }

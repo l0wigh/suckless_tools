@@ -27,9 +27,9 @@ Singleton {
     readonly property bool enableBottomBar: enableFrameBars
     readonly property bool enableRightBar: enableFrameBars
 
-    property int topBarDelay: 100
-    property int bottomBarDelay: 200
-    property int rightBarDelay: 300
+    property int topBarDelay: 200
+    property int bottomBarDelay: 400
+    property int rightBarDelay: 600
 
     // ==========================================
     // Popout Settings

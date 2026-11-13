@@ -138,7 +138,8 @@ hbtransformsegment(XftFont *xfont, const Glyph *string, hb_codepoint_t *codepoin
 	}
 
 	/* Shape the segment. */
-	hb_shape(font, buffer, features, sizeof(features));
+	unsigned int num_features = features[0].tag ? sizeof(features) / sizeof(features[0]) : 0;
+	hb_shape(font, buffer, num_features ? features : NULL, num_features);
 
 	/* Get new glyph info. */
 	hb_glyph_info_t *info = hb_buffer_get_glyph_infos(buffer, NULL);

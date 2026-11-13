@@ -35,3 +35,5 @@ cp /tmp/Xresources_switcher ~/.Xresources
 
 # Background
 feh --bg-fill ~/wallpapers/solarized-dark.jpg
+
+gsettings set org.gnome.desktop.interface color-scheme prefer-dark

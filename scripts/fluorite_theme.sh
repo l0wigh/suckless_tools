@@ -5,6 +5,12 @@ cp ~/.Xresources /tmp/Xresources_switcher
 COUNT=4
 
 SELECTED=$(printf "gruvbox
+soft-sage
+soft-sage-light
+athanor-umber
+athanor-vellum
+athanor-orpiment
+athanor-cinnabar
 iceberg
 sakura
 sakura-light
@@ -16,6 +22,7 @@ cole
 cursor
 tokyonight-storm
 edge-light
+plan9
 solarized-light
 solarized-dark
 melange-light" | dmenu -c -l $COUNT -p "Theme: ") || exit 0
@@ -30,6 +37,9 @@ $HOME/tools/suckless_tools/scripts/themes/$SELECTED.sh
 
 # Reload dunst (NEEDS a fix)
 # ~/tools/suckless_tools/scripts/dunst_xrdb.sh
+
+# Reload Ghostty from xrdb
+$HOME/tools/suckless_tools/scripts/ghostty_xrdb.sh
 
 # Reload St and nvim
 pidof nvim | xargs kill -s USR1 2>/dev/null

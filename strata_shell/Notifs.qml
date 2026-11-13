@@ -26,6 +26,10 @@ Singleton {
         onNotification: notif => {
             notif.tracked = true
 
+            const actions = []
+            for (let i = 0; i < notif.actions.length; i++)
+                actions.push(notif.actions[i])
+
             const item = {
                 notifObj: notif,
                 id: notif.id,
@@ -34,7 +38,8 @@ Singleton {
                 appName: notif.appName || "System",
                 appIcon: notif.appIcon || "",
                 urgency: notif.urgency,
-                time: new Date()
+                time: new Date(),
+                actions: actions
             }
 
             // Connect closed signal from sender
@@ -55,6 +60,18 @@ Singleton {
         try { item.notifObj?.dismiss() } catch(e) {}
         root.list = root.list.filter(n => n !== item)
         root.popups = root.popups.filter(n => n !== item)
+    }
+
+    function invokeDefault(item) {
+        if (!item) return
+        for (const a of item.actions) {
+            if (a.identifier === "default") {
+                a.invoke()
+                return
+            }
+        }
+        // no default action: just dismiss
+        dismiss(item)
     }
 
     function dismissPopup(item) {

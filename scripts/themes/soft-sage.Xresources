@@ -1,0 +1,27 @@
+! soft-sage : thème terminal monochrome vert, faible contraste, pensé pour le confort visuel
+! Charger : xrdb -merge ~/.Xresources   (ou relancer le terminal)
+
+*.background:   #1b201e
+*.foreground:   #c4cbbf
+*.cursorColor:  #8fbf9f
+*.borderColor:  #1b201e
+
+! normal
+*.color0:  #1b201e
+*.color1:  #d9907f
+*.color2:  #8fbf9f
+*.color3:  #d4b87a
+*.color4:  #7fb3a0
+*.color5:  #a9b3a5
+*.color6:  #9cc9b8
+*.color7:  #c4cbbf
+
+! bright
+*.color8:  #5a6459
+*.color9:  #e8a898
+*.color10: #b4d8c0
+*.color11: #e6cc96
+*.color12: #a6c9b8
+*.color13: #bcc6b4
+*.color14: #b8dccb
+*.color15: #e4ebe0

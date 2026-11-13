@@ -35,3 +35,5 @@ cp /tmp/Xresources_switcher ~/.Xresources
 
 # Background
 feh --bg-fill ~/wallpapers/solarized-light.jpg
+
+gsettings set org.gnome.desktop.interface color-scheme prefer-light

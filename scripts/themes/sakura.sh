@@ -36,3 +36,5 @@ cp /tmp/Xresources_switcher ~/.Xresources
 
 # Background
 feh --bg-fill ~/wallpapers/sakura.png
+
+gsettings set org.gnome.desktop.interface color-scheme prefer-dark

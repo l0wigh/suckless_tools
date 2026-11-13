@@ -6,6 +6,7 @@ Popout {
     id: root
 
     property date shown: new Date()
+    readonly property var loc: Qt.locale("en_US")
 
     cardWidth: 280
     cardHeight: 270
@@ -41,7 +42,7 @@ Popout {
 
             Text {
                 anchors.centerIn: parent
-                text: root.shown.toLocaleDateString(Qt.locale("en_US"), "MMMM yyyy")
+                text: root.shown.toLocaleDateString(root.loc, "MMMM yyyy")
                 color: Theme.fg
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.cardTitleSize
@@ -76,7 +77,7 @@ Popout {
                 Text {
                     required property int index
                     width: parent.width / 7
-                    text: Qt.locale("en_US").dayName((Qt.locale("en_US").firstDayOfWeek + index) % 7, Locale.ShortFormat)
+                    text: root.loc.dayName((root.loc.firstDayOfWeek + index) % 7, Locale.ShortFormat)
                     color: Qt.alpha(Theme.fg, 0.5)
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.cardSmallSize + 1
@@ -102,7 +103,7 @@ Popout {
 
                     readonly property date cellDate: {
                         const first = new Date(root.shown.getFullYear(), root.shown.getMonth(), 1)
-                        const offset = (first.getDay() - Qt.locale().firstDayOfWeek + 7) % 7
+                        const offset = (first.getDay() - root.loc.firstDayOfWeek + 7) % 7
                         return new Date(first.getFullYear(), first.getMonth(), 1 - offset + index)
                     }
                     readonly property bool inMonth: cellDate.getMonth() === root.shown.getMonth()

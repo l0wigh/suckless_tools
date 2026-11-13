@@ -41,12 +41,9 @@ XPanelWindow {
 
         Image {
             id: snapshot
-            width: root.width
-            height: root.height
-            x: 0
-            y: 0
+            x: -root.screen.x
+            y: -root.screen.y
             cache: false
-            fillMode: Image.PreserveAspectCrop
             smooth: true
         }
     }
@@ -62,12 +59,9 @@ XPanelWindow {
         visible: false
         Image {
             id: snapshotLeft
-            width: root.width
-            height: root.height
-            x: 0
-            y: 0
+            x: -root.screen.x
+            y: -root.screen.y
             cache: false
-            fillMode: Image.PreserveAspectCrop
             smooth: true
         }
     }
@@ -82,12 +76,9 @@ XPanelWindow {
         visible: false
         Image {
             id: snapshotRight
-            width: root.width
-            height: root.height
-            x: -root.width / 2
-            y: 0
+            x: -root.screen.x - root.width / 2
+            y: -root.screen.y
             cache: false
-            fillMode: Image.PreserveAspectCrop
             smooth: true
         }
     }
@@ -107,8 +98,8 @@ XPanelWindow {
             ctx.clearRect(0, 0, width, height);
             
             ctx.globalCompositeOperation = "source-over";
-            // Use the main snapshot Image directly (which loads synchronously)
-            ctx.drawImage(snapshot, 0, 0, width, height);
+            // Draw only this monitor's region from the full screenshot
+            ctx.drawImage(snapshot, root.screen.x, root.screen.y, root.screen.width, root.screen.height, 0, 0, width, height);
             
             ctx.globalCompositeOperation = "destination-out";
             // Gradient for a soft fade edge on the expanding circle

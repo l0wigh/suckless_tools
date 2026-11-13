@@ -299,7 +299,7 @@ BarModule {
                           run: () => {
                               root.nightLight = !root.nightLight
                               Quickshell.execDetached(["sh", "-c",
-                                  root.nightLight ? "redshift -P -O 4500" : "redshift -x"])
+                                  root.nightLight ? "redshift -P -O 3500" : "redshift -x"])
                           } },
                         { icon: Sys.dndOn ? "󰂛" : "󰂚",
                           label: "DND",

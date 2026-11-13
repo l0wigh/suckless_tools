@@ -33,12 +33,21 @@ Popout {
     function refresh(rescan) {
         if (!visible) return
         scanning = true
-        statusMsg = rescan ? "Scanning networks…" : ""
         statusProc.running = true
         radioProc.running = true
         savedProc.running = true
+        if (rescan) {
+            statusMsg = "Scanning networks…"
+            triggerScanProc.running = true
+        } else {
+            statusMsg = ""
+            readResults()
+        }
+    }
+
+    function readResults() {
+        if (!visible) return
         scanProc.command = ["sh", "-c",
-            (rescan ? "wpa_cli scan >/dev/null 2>&1; sleep 1; " : "") +
             "cur=$(wpa_cli status 2>/dev/null | awk -F= '/^ssid=/{print $2}'); " +
             "wpa_cli scan_results 2>/dev/null | tail -n +2 | while IFS=$(printf '\\t') read -r bssid freq sig flags ssid; do " +
             "  [ -z \"$ssid\" ] && continue; " +
@@ -46,6 +55,19 @@ Popout {
             "  echo \"$inuse:$sig:$flags:$ssid\"; " +
             "done"]
         scanProc.running = true
+    }
+
+    // async scan trigger; results read after delay
+    Process {
+        id: triggerScanProc
+        command: ["wpa_cli", "scan"]
+        onExited: scanReadDelay.restart()
+    }
+
+    Timer {
+        id: scanReadDelay
+        interval: 800
+        onTriggered: root.readResults()
     }
 
     function connectTo(net) {
@@ -95,7 +117,7 @@ Popout {
 
     Timer {
         id: refreshTimer
-        interval: 1500
+        interval: 800
         onTriggered: {
             if (root.visible) root.refresh(false)
         }
@@ -321,6 +343,18 @@ Popout {
                             onClicked: root.connectTo(netItem.modelData)
                         }
                     }
+                }
+
+                // empty state
+                Text {
+                    visible: !root.scanning && root.nets.length === 0
+                    width: parent.width
+                    text: root.wifiOn ? "No networks found" : "Wi-Fi is off"
+                    color: Qt.alpha(Theme.fg, 0.4)
+                    font.family: Theme.fontFamily
+                    font.pixelSize: Theme.cardTextSize
+                    horizontalAlignment: Text.AlignHCenter
+                    topPadding: 20
                 }
             }
         }

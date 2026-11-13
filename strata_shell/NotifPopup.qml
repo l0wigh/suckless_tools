@@ -89,9 +89,21 @@ Popout {
                 readonly property color urgencyColor: card.modelData.urgency === NotificationUrgency.Critical ? Theme.red
                                                     : card.modelData.urgency === NotificationUrgency.Low ? Qt.alpha(Theme.fg, 0.4)
                                                     : Theme.accent
+                readonly property bool hasDefault: {
+                    for (const a of (card.modelData.actions || []))
+                        if (a.identifier === "default") return true
+                    return false
+                }
+                // visible (non-default) actions
+                readonly property var visibleActions: {
+                    const out = []
+                    for (const a of (card.modelData.actions || []))
+                        if (a.identifier !== "default") out.push(a)
+                    return out
+                }
 
                 width: notifList.width
-                height: Math.max(56, contentCol.implicitHeight + 16)
+                height: Math.max(56, contentCol.implicitHeight + 16 + (card.visibleActions.length > 0 ? 4 : 0))
                 radius: 6
                 color: Qt.alpha(Theme.fg, itemMouse.containsMouse ? 0.09 : 0.05)
                 border.width: 1
@@ -182,6 +194,43 @@ Popout {
                             maximumLineCount: 2
                             elide: Text.ElideRight
                         }
+
+                        // explicit action buttons (non-default)
+                        Row {
+                            visible: card.visibleActions.length > 0
+                            spacing: 6
+
+                            Repeater {
+                                model: card.visibleActions
+
+                                Rectangle {
+                                    required property var modelData
+                                    width: actLabel.implicitWidth + 12
+                                    height: 20
+                                    radius: 4
+                                    color: actMa.containsMouse ? Qt.alpha(Theme.accent, 0.25) : Qt.alpha(Theme.fg, 0.08)
+                                    Behavior on color { ColorAnimation { duration: 100 } }
+
+                                    Text {
+                                        id: actLabel
+                                        anchors.centerIn: parent
+                                        text: modelData.text
+                                        color: Theme.accent
+                                        font.family: Theme.fontFamily
+                                        font.pixelSize: Theme.cardSmallSize
+                                        font.bold: true
+                                    }
+
+                                    MouseArea {
+                                        id: actMa
+                                        anchors.fill: parent
+                                        hoverEnabled: true
+                                        cursorShape: Qt.PointingHandCursor
+                                        onClicked: modelData.invoke()
+                                    }
+                                }
+                            }
+                        }
                     }
 
                     Text {
@@ -205,7 +254,13 @@ Popout {
                     id: itemMouse
                     anchors.fill: parent
                     hoverEnabled: true
-                    onClicked: Notifs.dismiss(card.modelData)
+                    cursorShape: card.hasDefault ? Qt.PointingHandCursor : Qt.ArrowCursor
+                    onClicked: {
+                        if (card.hasDefault)
+                            Notifs.invokeDefault(card.modelData)
+                        else
+                            Notifs.dismiss(card.modelData)
+                    }
                 }
             }
 
