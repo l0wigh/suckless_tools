@@ -457,12 +457,13 @@ XPanelWindow {
         anchors.fill: parent
         radius: Config.popoutCornerRadius
         color: Theme.bg
-        border.width: 1
-        border.color: Qt.alpha(Theme.fg, 0.08)
+        border.width: 1.5
+        border.color: root.osdIconColor
         opacity: 0
         scale: 0.88
 
         Behavior on color { ColorAnimation { duration: 250 } }
+        Behavior on border.color { ColorAnimation { duration: 250 } }
 
         MouseArea {
             anchors.fill: parent

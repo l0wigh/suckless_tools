@@ -21,7 +21,7 @@ PanelWindow {
     implicitWidth: Config.leftBarImplicitWidth
     exclusiveZone: Config.leftBarWidth
     exclusionMode: ExclusionMode.Normal
-    aboveWindows: true
+    aboveWindows: false
     color: "transparent"
     visible: true
 
@@ -82,6 +82,11 @@ PanelWindow {
                 direction: PathArc.Clockwise
             }
         }
+    }
+
+    // Accent outline on the desktop side of the frame
+    FrameBorder {
+        screen: root.screen
     }
 
     Item {

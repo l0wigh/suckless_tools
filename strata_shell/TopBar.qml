@@ -31,4 +31,9 @@ PanelWindow {
         anchors.fill: parent
         color: Theme.bg
     }
+
+    // Accent outline on the desktop side of the frame
+    FrameBorder {
+        screen: root.screen
+    }
 }

@@ -25,6 +25,8 @@ PopupWindow {
     property bool alignRight: false
 
     readonly property bool catcher: Sys.composited
+    // The card overlaps the frame's accent border on the sides touching the bars
+    readonly property int ring: Config.frameBorderWidth
 
     default property alias content: inner.data
 
@@ -44,12 +46,12 @@ PopupWindow {
 
     anchor.item: anchorItem
     // catcher mode: stretch the window over the screen from the bar edge (Config.leftBarWidth)
-    anchor.rect.x: catcher ? (anchorItem ? Config.leftBarWidth - anchorItem.mapToItem(null, 0, 0).x : Config.leftBarWidth)
+    anchor.rect.x: catcher ? (anchorItem ? (Config.leftBarWidth - ring) - anchorItem.mapToItem(null, 0, 0).x : Config.leftBarWidth - ring)
                            : (anchorItem?.width ?? 0) + 12
     anchor.rect.y: catcher ? (anchorItem ? -anchorItem.mapToItem(null, 0, 0).y : 0)
                            : 0
     implicitWidth: catcher
-        ? (currentScreen ? currentScreen.width - Config.leftBarWidth : 1920 - Config.leftBarWidth)
+        ? (currentScreen ? currentScreen.width - Config.leftBarWidth + ring : 1920 - Config.leftBarWidth + ring)
         : cardWidth
     implicitHeight: catcher
         ? (currentScreen ? currentScreen.height : 1080)
@@ -166,8 +168,8 @@ PopupWindow {
             id: card
 
             readonly property real screenH: root.currentScreen ? root.currentScreen.height : 1080
-            readonly property real minY: Config.enableFrameBars ? Config.topBarHeight : 0
-            readonly property real maxY: screenH - (Config.enableFrameBars ? Config.bottomBarHeight : 0) - height
+            readonly property real minY: Config.enableFrameBars ? Config.topBarHeight - root.ring : 0
+            readonly property real maxY: screenH - (Config.enableFrameBars ? Config.bottomBarHeight - root.ring : 0) - height
             readonly property bool isAtBottom: y >= maxY - 1
             readonly property bool isAtTop: y <= minY + 1
 
@@ -195,6 +197,8 @@ PopupWindow {
                 }
             }
 
+            // OutCubic on close: the card stays visible while it is still attached to the bar
+            // (InCubic made it vanish at the end of the retraction)
             ParallelAnimation {
                 id: exitAnim
                 NumberAnimation {
@@ -202,7 +206,7 @@ PopupWindow {
                     property: "width"
                     to: 0
                     duration: Config.animDuration
-                    easing.type: Easing.InCubic
+                    easing.type: Easing.OutCubic
                 }
                 onFinished: {
                     root.visible = false
@@ -218,15 +222,52 @@ PopupWindow {
             bottomLeftRadius: !root.catcher ? Config.popoutCornerRadius : 0
             topRightRadius: (Config.enableFrameBars && root.catcher && card.isAtTop) ? 0 : Config.popoutCornerRadius
             bottomRightRadius: (Config.enableFrameBars && root.catcher && card.isAtBottom) ? 0 : Config.popoutCornerRadius
-            color: Theme.bg
+            // Transparent without outline: the bg fill below draws alone, so no accent
+            // fringe shows through its anti-aliased rounded corners
+            color: Config.frameBorderWidth > 0 ? Theme.accent : "transparent"
+            // Accent outline on the free sides only: the bg fill is inset by the
+            // border width, except on the sides where the card touches a bar
+            Rectangle {
+                readonly property real bw: Config.frameBorderWidth
+                anchors.fill: parent
+                anchors.leftMargin: root.catcher ? 0 : bw
+                anchors.topMargin: (root.catcher && card.isAtTop) ? 0 : bw
+                anchors.bottomMargin: (root.catcher && card.isAtBottom) ? 0 : bw
+                anchors.rightMargin: bw
+                color: Theme.bg
+                topLeftRadius: Math.max(0, card.topLeftRadius - bw)
+                bottomLeftRadius: Math.max(0, card.bottomLeftRadius - bw)
+                topRightRadius: Math.max(0, card.topRightRadius - bw)
+                bottomRightRadius: Math.max(0, card.bottomRightRadius - bw)
+            }
+
+            // No fill outline on the small concave joins with the bars (one corner radius wide)
+            Rectangle {
+                visible: root.catcher && !card.isAtTop && card.width > 10 * Config.frameBorderWidth
+                x: 0
+                y: 0
+                width: Config.popoutCornerRadius
+                height: Config.frameBorderWidth
+                color: Theme.bg
+            }
+            Rectangle {
+                visible: root.catcher && !card.isAtBottom && card.width > 10 * Config.frameBorderWidth
+                x: 0
+                y: card.height - Config.frameBorderWidth
+                width: Config.popoutCornerRadius
+                height: Config.frameBorderWidth
+                color: Theme.bg
+            }
 
             // Top concave connector to sidebar (with 1px overlap to eliminate seam)
+
             Shape {
-                visible: root.catcher && !card.isAtTop
+                visible: root.catcher && !card.isAtTop && card.width > 10 * Config.frameBorderWidth
                 anchors.bottom: parent.top
                 anchors.bottomMargin: -1
                 anchors.left: parent.left
-                width: Config.popoutCornerRadius
+                width: Math.min(Config.popoutCornerRadius, card.width)
+                clip: true
                 height: Config.popoutCornerRadius + 1
                 layer.enabled: true
                 layer.samples: 4
@@ -247,11 +288,12 @@ PopupWindow {
 
             // Bottom concave connector to sidebar (with 1px overlap to eliminate seam)
             Shape {
-                visible: root.catcher && !card.isAtBottom
+                visible: root.catcher && !card.isAtBottom && card.width > 10 * Config.frameBorderWidth
                 anchors.top: parent.bottom
                 anchors.topMargin: -1
                 anchors.left: parent.left
-                width: Config.popoutCornerRadius
+                width: Math.min(Config.popoutCornerRadius, card.width)
+                clip: true
                 height: Config.popoutCornerRadius + 1
                 layer.enabled: true
                 layer.samples: 4
@@ -270,9 +312,49 @@ PopupWindow {
                 }
             }
 
+            // Junction arcs with the bars, drawn above the fillet joins so they stay
+            // full width: bordered Rectangles whose corner is centred on the fillet centre,
+            // clipped to that quarter arc (same width as the straight outlines)
+            Item {
+                visible: root.catcher && !card.isAtTop && card.width > 10 * Config.frameBorderWidth
+                x: 0
+                y: -(Config.cornerRadius + Config.frameBorderWidth)
+                width: Math.min(Config.cornerRadius + Config.frameBorderWidth + 1, card.width)
+                height: Config.cornerRadius + 2 * Config.frameBorderWidth + 1
+                clip: true
+                Rectangle {
+                    x: 0
+                    y: -40
+                    width: Config.cornerRadius + Config.frameBorderWidth + 40
+                    height: Config.cornerRadius + 2 * Config.frameBorderWidth + 40
+                    color: "transparent"
+                    border.width: Config.frameBorderWidth
+                    border.color: Theme.accent
+                    bottomLeftRadius: Config.cornerRadius + Config.frameBorderWidth
+                }
+            }
+            Item {
+                visible: root.catcher && !card.isAtBottom && card.width > 10 * Config.frameBorderWidth
+                x: 0
+                y: card.height - Config.frameBorderWidth
+                width: Math.min(Config.cornerRadius + Config.frameBorderWidth + 1, card.width)
+                height: Config.cornerRadius + 2 * Config.frameBorderWidth + 1
+                clip: true
+                Rectangle {
+                    x: 0
+                    y: 0
+                    width: Config.cornerRadius + Config.frameBorderWidth + 40
+                    height: Config.cornerRadius + 2 * Config.frameBorderWidth + 40
+                    color: "transparent"
+                    border.width: Config.frameBorderWidth
+                    border.color: Theme.accent
+                    topLeftRadius: Config.cornerRadius + Config.frameBorderWidth
+                }
+            }
+
             // Top-right inverted concave fillet (smoothly joins TopBar when at top)
             Shape {
-                visible: Config.enableFrameBars && root.catcher && card.isAtTop
+                visible: Config.enableFrameBars && root.catcher && card.isAtTop && card.width > 20 * Config.frameBorderWidth
                 anchors.left: parent.right
                 anchors.top: parent.top
                 width: Config.popoutCornerRadius
@@ -297,7 +379,7 @@ PopupWindow {
 
             // Bottom-right inverted concave fillet (smoothly joins BottomBar when at bottom)
             Shape {
-                visible: Config.enableFrameBars && root.catcher && card.isAtBottom
+                visible: Config.enableFrameBars && root.catcher && card.isAtBottom && card.width > 20 * Config.frameBorderWidth
                 anchors.left: parent.right
                 anchors.bottom: parent.bottom
                 width: Config.popoutCornerRadius
@@ -320,7 +402,6 @@ PopupWindow {
                 }
             }
 
-            Behavior on color { ColorAnimation { duration: 250 } }
 
             HoverHandler {
                 id: cardHover
@@ -339,13 +420,79 @@ PopupWindow {
                 anchors.fill: parent
             }
 
+            // The right border stops where the junction arc starts (one corner radius from the bar)
+            Rectangle {
+                visible: Config.enableFrameBars && root.catcher && card.isAtTop && card.width > 20 * Config.frameBorderWidth
+                x: card.width - Config.frameBorderWidth
+                y: 0
+                width: Config.frameBorderWidth
+                height: Config.cornerRadius + Config.frameBorderWidth
+                color: Theme.bg
+            }
+            Rectangle {
+                visible: Config.enableFrameBars && root.catcher && card.isAtBottom && card.width > 20 * Config.frameBorderWidth
+                x: card.width - Config.frameBorderWidth
+                y: card.height - Config.frameBorderWidth - Config.cornerRadius
+                width: Config.frameBorderWidth
+                height: Config.cornerRadius + Config.frameBorderWidth
+                color: Theme.bg
+            }
+
+            // Right-side junctions with the bars (concave fillets outside the card, at the
+            // top or bottom bar): same bordered-Rectangle arc as the left junctions
             Item {
-                id: inner
-                anchors.fill: parent
-                anchors.margins: root.cardPadding
+                visible: Config.enableFrameBars && root.catcher && card.isAtTop && card.width > 20 * Config.frameBorderWidth
+                x: card.width - Config.frameBorderWidth - 1
+                y: 0
+                width: Config.cornerRadius + 2 * Config.frameBorderWidth + 3
+                height: 2 * Config.cornerRadius + 2 * Config.frameBorderWidth + 2
                 clip: true
-                focus: true
-                Keys.onEscapePressed: root.close()
+                Rectangle {
+                    x: 1
+                    y: 0
+                    width: Config.cornerRadius + Config.frameBorderWidth + 40
+                    height: 2 * Config.cornerRadius + 2 * Config.frameBorderWidth + 40
+                    color: "transparent"
+                    border.width: Config.frameBorderWidth
+                    border.color: Theme.accent
+                    topLeftRadius: Config.cornerRadius + Config.frameBorderWidth
+                }
+            }
+            Item {
+                visible: Config.enableFrameBars && root.catcher && card.isAtBottom && card.width > 20 * Config.frameBorderWidth
+                x: card.width - Config.frameBorderWidth - 1
+                y: card.height - 2 * Config.cornerRadius - 2 * Config.frameBorderWidth - 1
+                width: Config.cornerRadius + 2 * Config.frameBorderWidth + 3
+                height: 2 * Config.cornerRadius + 2 * Config.frameBorderWidth + 2
+                clip: true
+                Rectangle {
+                    x: 1
+                    y: -40
+                    width: Config.cornerRadius + Config.frameBorderWidth + 40
+                    height: 2 * Config.cornerRadius + 2 * Config.frameBorderWidth + 41
+                    color: "transparent"
+                    border.width: Config.frameBorderWidth
+                    border.color: Theme.accent
+                    bottomLeftRadius: Config.cornerRadius + Config.frameBorderWidth
+                }
+            }
+
+            // Content is laid out at its final size and clipped by the shrinking card,
+            // so it never reflows while the card opens or closes
+            Item {
+                anchors.fill: parent
+                clip: true
+                Item {
+                    id: inner
+                    x: root.cardPadding
+                    y: root.cardPadding
+                    width: root.cardWidth - 2 * root.cardPadding
+                    height: root.cardHeight - 2 * root.cardPadding
+                    // fades in as the card opens and only out at the very end of the retraction
+                    opacity: Math.max(0, Math.min(1, (card.width / root.cardWidth - 0.15) / 0.25))
+                    focus: true
+                    Keys.onEscapePressed: root.close()
+                }
             }
         }
     }

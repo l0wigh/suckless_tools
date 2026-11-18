@@ -14,6 +14,8 @@ Singleton {
     property int bottomBarHeight: frameBarSize
     property int rightBarWidth: frameBarSize
     property int cornerRadius: 6
+    property int frameBorderThickness: 2 // accent outline thickness when enabled
+    readonly property int frameBorderWidth: enableFrameBorder ? frameBorderThickness : 0 // effective width used by the shell (0 = off)
     readonly property int leftBarImplicitWidth: leftBarWidth + cornerRadius
     readonly property int rightBarImplicitWidth: rightBarWidth + cornerRadius
 
@@ -22,6 +24,7 @@ Singleton {
     // ==========================================
     property bool enableLeftBar: true
     property bool enableFrameBars: true // Master toggle for Top, Bottom, Right framing bars & corner fillets
+    property bool enableFrameBorder: false // accent outline around the shell (popout outlines included)
 
     readonly property bool enableTopBar: enableFrameBars
     readonly property bool enableBottomBar: enableFrameBars
@@ -40,9 +43,14 @@ Singleton {
     property int popoutCornerRadius: cornerRadius
 
     // ==========================================
+    // Right Panel (slides out of the right bar)
+    // ==========================================
+    property int rightPanelWidth: 400
+
+    // ==========================================
     // Animations & Timing (ms)
     // ==========================================
-    property int animDuration: 250
+    property int animDuration: 300
 
     // ==========================================
     // Theme Transition Animation

@@ -36,6 +36,9 @@ PanelWindow {
         anchors.bottom: parent.bottom
         width: Config.rightBarWidth
         color: Theme.bg
+
+        // hovering the bar reveals the RightPanelTrigger
+        HoverHandler { id: barHover }
     }
 
     // Top-right concave fillet (smoothly joins TopBar and RightBar)
@@ -84,5 +87,17 @@ PanelWindow {
                 direction: PathArc.Clockwise
             }
         }
+    }
+
+    // Accent outline on the desktop side of the frame
+    FrameBorder {
+        screen: root.screen
+    }
+
+    // pops in at mid-height while the bar is hovered, opens RightPanel
+    RightPanelTrigger {
+        anchors.horizontalCenter: rightBarBody.horizontalCenter
+        anchors.verticalCenter: parent.verticalCenter
+        revealed: barHover.hovered
     }
 }

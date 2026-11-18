@@ -35,4 +35,14 @@ WifiAuthDialog WifiAuthDialog.qml
 TopBar TopBar.qml
 BottomBar BottomBar.qml
 RightBar RightBar.qml
+FrameBorder FrameBorder.qml
 ThemeTransition ThemeTransition.qml
+RightPanel RightPanel.qml
+RightPanelTrigger RightPanelTrigger.qml
+Sparkline Sparkline.qml
+PanelSystem PanelSystem.qml
+PanelThermal PanelThermal.qml
+PanelNetwork PanelNetwork.qml
+PanelBluetooth PanelBluetooth.qml
+PanelWeather PanelWeather.qml
+PanelSun PanelSun.qml
