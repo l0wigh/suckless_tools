@@ -13,7 +13,8 @@ Rectangle {
 
     // the dome: its height above the horizon, and the angle where it meets the horizon
     // (30 degrees, so the ends do not stand straight up)
-    readonly property real domeH: 40
+    readonly property real domeTop: 9   // room above the dome for the sun and its halo
+    readonly property real domeH: 36
     readonly property real domeAlpha: Math.PI / 6
     readonly property real domeR: domeH / (1 - Math.sin(domeAlpha))
     readonly property real domeHalfWidth: domeR * Math.cos(domeAlpha)
@@ -91,7 +92,7 @@ Rectangle {
         // the dome, with the sunrise and sunset times at its feet and the day length below
         Item {
             width: parent.width
-            height: 60
+            height: 64
 
             Canvas {
                 id: arc
@@ -105,7 +106,7 @@ Rectangle {
 
                     const R = root.domeR
                     const a = root.domeAlpha
-                    const yh = root.domeH + 2                 // horizon
+                    const yh = root.domeTop + root.domeH                 // horizon
                     const cx = width / 2
                     const cy = yh + R * Math.sin(a)           // centre of the circle the dome belongs to
                     const a1 = Math.PI + a                    // sunrise end
@@ -169,7 +170,7 @@ Rectangle {
             // sunrise and sunset, under the feet of the dome
             Text {
                 x: parent.width / 2 - root.domeHalfWidth - 30
-                y: root.domeH + 6
+                y: root.domeTop + root.domeH + 5
                 width: 60
                 horizontalAlignment: Text.AlignHCenter
                 text: root.known ? Qt.formatTime(root.sunrise, "HH:mm") : "--:--"
@@ -179,7 +180,7 @@ Rectangle {
             }
             Text {
                 x: parent.width / 2 + root.domeHalfWidth - 30
-                y: root.domeH + 6
+                y: root.domeTop + root.domeH + 5
                 width: 60
                 horizontalAlignment: Text.AlignHCenter
                 text: root.known ? Qt.formatTime(root.sunset, "HH:mm") : "--:--"
@@ -191,7 +192,7 @@ Rectangle {
             // length of the whole day, centred under the dome
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
-                y: root.domeH + 6
+                y: root.domeTop + root.domeH + 5
                 visible: root.known
                 text: root.known ? root.fmtMinutes((root.sunset.getTime() - root.sunrise.getTime()) / 60000) : ""
                 color: Qt.alpha(Theme.fg, 0.5)
