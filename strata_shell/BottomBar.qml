@@ -30,10 +30,22 @@ PanelWindow {
     Rectangle {
         anchors.fill: parent
         color: Theme.bg
+
+        // hovering the bar reveals the ThemeTrigger
+        HoverHandler {
+            id: barHover
+        }
     }
 
     // Accent outline on the desktop side of the frame
     FrameBorder {
         screen: root.screen
+    }
+
+    // the theme picker's trigger: centred on the bar, a click opens the popout that rises from it
+    ThemeTrigger {
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.verticalCenter: parent.verticalCenter
+        revealed: barHover.hovered
     }
 }

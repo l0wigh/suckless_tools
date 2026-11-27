@@ -275,6 +275,8 @@ PopupWindow {
             anchors.topMargin: root.ring + Config.popoutPadding
             anchors.bottomMargin: root.ring + Config.popoutPadding
             anchors.rightMargin: (root.catcher ? 0 : root.ring) + Config.popoutPadding
+            // the modules fade in as the panel slides out, and are gone when it is hidden
+            opacity: Math.max(0, Math.min(1, 1 - (card.x - root.restX) / root.panelWidth))
 
             Flickable {
                 id: flick

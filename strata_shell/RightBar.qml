@@ -43,8 +43,9 @@ PanelWindow {
 
     // Top-right concave fillet (smoothly joins TopBar and RightBar)
     Shape {
+        visible: Config.enableFrameBars
         x: 0
-        y: 0
+        y: Config.topBarHeight
         width: Config.cornerRadius
         height: Config.cornerRadius
         preferredRendererType: Shape.CurveRenderer
@@ -67,8 +68,9 @@ PanelWindow {
 
     // Bottom-right concave fillet (smoothly joins BottomBar and RightBar)
     Shape {
+        visible: Config.enableFrameBars
         x: 0
-        y: root.height - Config.cornerRadius
+        y: root.height - Config.bottomBarHeight - Config.cornerRadius
         width: Config.cornerRadius
         height: Config.cornerRadius
         preferredRendererType: Shape.CurveRenderer

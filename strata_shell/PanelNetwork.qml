@@ -1,17 +1,14 @@
 import QtQuick
 import Quickshell.Io
 
-// Download and upload rates of the wired and Wi-Fi interfaces. The byte counters come
-// from /proc/net/dev every second; a rate is the difference between two samples.
-Rectangle {
+// Download and upload rates of the wired and Wi-Fi interfaces. The byte counters come from
+// /proc/net/dev every second; a rate is the difference between two samples.
+PanelCard {
     id: root
 
-    readonly property int pad: 12
     readonly property int historyLength: 60
 
-    implicitHeight: col.implicitHeight + 2 * pad
-    radius: 8
-    color: Qt.alpha(Theme.fg, 0.07)
+    implicitHeight: col.implicitHeight + 24
 
     function fmtRate(b) {
         if (b >= 1e6)
@@ -21,7 +18,7 @@ Rectangle {
         return Math.round(b) + " B/s"
     }
 
-    // one kind of interface: current rates, and the download history for the curve
+    // one kind of interface: its label, the rates now, and the download history for the curve
     component NetRow: Item {
         id: row
         property string label: ""
@@ -30,27 +27,27 @@ Rectangle {
         property var hist: []
         property var last: null
 
-        height: 46
+        height: 42
 
         Text {
             text: row.label
             color: Theme.fg
-            font.family: Theme.fontFamily
-            font.pixelSize: Theme.cardTextSize
+            font.family: Config.rightPanelFontFamily
+            font.pixelSize: 12
+            font.weight: Font.DemiBold
         }
         Text {
             anchors.right: parent.right
             text: "↓ " + root.fmtRate(row.down) + "   ↑ " + root.fmtRate(row.up)
-            color: Theme.accent
-            font.family: Theme.fontFamily
-            font.pixelSize: Theme.cardSmallSize
-            font.bold: true
+            color: Qt.alpha(Theme.fg, 0.7)
+            font.family: Config.rightPanelFontFamily
+            font.pixelSize: 11
         }
         Sparkline {
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.bottom: parent.bottom
-            height: 26
+            height: 22
             values: row.hist
             minScale: 1024
             color: Theme.green
@@ -103,17 +100,14 @@ Rectangle {
 
     Column {
         id: col
-        x: root.pad
-        y: root.pad
-        width: root.width - 2 * root.pad
-        spacing: 10
+        x: 12
+        y: 12
+        width: root.width - 24
+        spacing: 8
 
-        Text {
-            text: "NETWORK"
-            color: Qt.alpha(Theme.fg, 0.5)
-            font.family: Theme.fontFamily
-            font.pixelSize: Theme.cardSmallSize
-            font.letterSpacing: 1
+        PanelTitle {
+            icon: "󰖩"
+            title: "Network"
         }
 
         NetRow {

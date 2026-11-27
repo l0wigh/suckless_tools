@@ -2,13 +2,12 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// Bluetooth on the right panel: the controller's power state, then the paired devices,
-// connected ones first, with their battery level when the device reports one. A click on
-// a device connects or disconnects it; the pill switches the controller on or off.
-Rectangle {
+// Bluetooth: the controller's power state, then the paired devices, connected ones first,
+// with their battery when the device reports one. A click on a device connects or
+// disconnects it; the pill switches the controller on or off.
+PanelCard {
     id: root
 
-    readonly property int pad: 12
     readonly property int maxRows: 3
 
     property bool loaded: false
@@ -17,9 +16,7 @@ Rectangle {
     property int pairedCount: 0
     property var rows: []   // { mac, name, connected, battery } for the shown rows only
 
-    implicitHeight: col.implicitHeight + 2 * pad
-    radius: 8
-    color: Qt.alpha(Theme.fg, 0.07)
+    implicitHeight: col.implicitHeight + 24
 
     // value of a "key: value" line in a bluetoothctl block, trimmed
     function field(block, key) {
@@ -66,7 +63,7 @@ Rectangle {
         rereadTimer.restart()
     }
 
-    // every bluetoothctl call is capped with timeout so a stuck daemon cannot pile up processes
+    // every bluetoothctl call is capped with timeout, so a stuck daemon cannot pile up processes
     Process {
         id: btProc
         command: ["sh", "-c", "timeout 5 bluetoothctl show | grep Powered; for m in $(timeout 5 bluetoothctl devices | grep '^Device ' | cut -d ' ' -f2); do echo @@ $m; timeout 5 bluetoothctl info $m; done"]
@@ -92,39 +89,39 @@ Rectangle {
 
     Column {
         id: col
-        x: root.pad
-        y: root.pad
-        width: root.width - 2 * root.pad
+        x: 12
+        y: 12
+        width: root.width - 24
         spacing: 8
 
-        // header: title and the power pill
+        // title, and the power pill on the right
         Item {
             width: parent.width
-            height: 20
+            height: 18
 
-            Text {
-                text: "BLUETOOTH"
-                color: Qt.alpha(Theme.fg, 0.5)
-                font.family: Theme.fontFamily
-                font.pixelSize: Theme.cardSmallSize
-                font.letterSpacing: 1
+            PanelTitle {
+                anchors.left: parent.left
+                anchors.verticalCenter: parent.verticalCenter
+                icon: "󰂯"
+                title: "Bluetooth"
             }
 
             Rectangle {
                 anchors.right: parent.right
-                width: 40
+                anchors.verticalCenter: parent.verticalCenter
+                width: 42
                 height: 18
                 radius: 9
                 opacity: root.hasAdapter ? 1 : 0.4
-                color: root.powered ? Theme.accent : Qt.alpha(Theme.fg, 0.15)
+                color: root.powered ? Theme.accent : Qt.alpha(Theme.fg, 0.14)
 
                 Text {
                     anchors.centerIn: parent
                     text: root.powered ? "On" : "Off"
                     color: root.powered ? Theme.bg : Theme.fg
-                    font.family: Theme.fontFamily
-                    font.pixelSize: Theme.cardSmallSize
-                    font.bold: true
+                    font.family: Config.rightPanelFontFamily
+                    font.pixelSize: 11
+                    font.weight: Font.DemiBold
                 }
                 MouseArea {
                     anchors.fill: parent
@@ -142,24 +139,21 @@ Rectangle {
                 : !root.powered ? "Bluetooth is off"
                 : "No paired devices"
             color: Qt.alpha(Theme.fg, 0.5)
-            font.family: Theme.fontFamily
-            font.pixelSize: Theme.cardTextSize
+            font.family: Config.rightPanelFontFamily
+            font.pixelSize: 12
         }
 
         Repeater {
             model: root.rows
 
-            delegate: Item {
+            delegate: Rectangle {
                 id: row
                 required property var modelData
                 width: parent.width
                 height: 26
+                radius: 8
+                color: rowMouse.containsMouse ? Qt.alpha(Theme.fg, 0.12) : "transparent"
 
-                Rectangle {
-                    anchors.fill: parent
-                    radius: 6
-                    color: rowMouse.containsMouse ? Qt.alpha(Theme.fg, 0.14) : "transparent"
-                }
                 Rectangle {
                     x: 8
                     anchors.verticalCenter: parent.verticalCenter
@@ -175,9 +169,9 @@ Rectangle {
                     elide: Text.ElideRight
                     text: row.modelData.name
                     color: Theme.fg
-                    font.family: Theme.fontFamily
-                    font.pixelSize: Theme.cardTextSize
-                    font.bold: row.modelData.connected
+                    font.family: Config.rightPanelFontFamily
+                    font.pixelSize: 12
+                    font.weight: row.modelData.connected ? Font.DemiBold : Font.Normal
                 }
                 Text {
                     anchors.right: parent.right
@@ -185,8 +179,8 @@ Rectangle {
                     anchors.verticalCenter: parent.verticalCenter
                     text: row.modelData.battery >= 0 ? row.modelData.battery + " %" : ""
                     color: row.modelData.battery > 0 && row.modelData.battery <= 20 ? Theme.red : Qt.alpha(Theme.fg, 0.6)
-                    font.family: Theme.fontFamily
-                    font.pixelSize: Theme.cardSmallSize
+                    font.family: Config.rightPanelFontFamily
+                    font.pixelSize: 11
                 }
                 MouseArea {
                     id: rowMouse
@@ -202,8 +196,8 @@ Rectangle {
             visible: root.powered && root.pairedCount > root.rows.length
             text: "+" + (root.pairedCount - root.rows.length) + " more paired"
             color: Qt.alpha(Theme.fg, 0.5)
-            font.family: Theme.fontFamily
-            font.pixelSize: Theme.cardSmallSize
+            font.family: Config.rightPanelFontFamily
+            font.pixelSize: 10
         }
     }
 }

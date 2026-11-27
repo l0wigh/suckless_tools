@@ -3,17 +3,16 @@ import QtQuick
 // Sunrise and sunset of the weather city, and how far the day has gone: the sun rides a
 // dome from the sunrise end to the sunset end, and the part already walked is in accent.
 // The times come from PanelWeather's forecast, so no extra request.
-Rectangle {
+PanelCard {
     id: root
 
-    readonly property int pad: 12
     property var sunrise: null   // Date, set by RightPanel from the weather forecast
     property var sunset: null    // Date
     property date now: new Date()
 
-    // the dome: its height above the horizon, and the angle where it meets the horizon
-    // (30 degrees, so the ends do not stand straight up)
-    readonly property real domeTop: 9   // room above the dome for the sun and its halo
+    // the dome: room above it for the sun and its halo, its height, and the angle where it
+    // meets the horizon (30 degrees, so the ends do not stand straight up)
+    readonly property real domeTop: 9
     readonly property real domeH: 36
     readonly property real domeAlpha: Math.PI / 6
     readonly property real domeR: domeH / (1 - Math.sin(domeAlpha))
@@ -26,9 +25,7 @@ Rectangle {
         : 0
     readonly property bool daylight: known && now.getTime() >= sunrise.getTime() && now.getTime() <= sunset.getTime()
 
-    implicitHeight: col.implicitHeight + 2 * pad
-    radius: 8
-    color: Qt.alpha(Theme.fg, 0.07)
+    implicitHeight: col.implicitHeight + 24
 
     onProgressChanged: arc.requestPaint()
     onDaylightChanged: arc.requestPaint()
@@ -60,32 +57,29 @@ Rectangle {
 
     Column {
         id: col
-        x: root.pad
-        y: root.pad
-        width: root.width - 2 * root.pad
+        x: 12
+        y: 12
+        width: root.width - 24
         spacing: 6
 
         // title on the left, what is left of the light on the right
         Item {
             width: parent.width
-            height: 14
+            height: 16
 
-            Text {
+            PanelTitle {
                 anchors.left: parent.left
                 anchors.verticalCenter: parent.verticalCenter
-                text: "SUN"
-                color: Qt.alpha(Theme.fg, 0.5)
-                font.family: Theme.fontFamily
-                font.pixelSize: Theme.cardSmallSize
-                font.letterSpacing: 1
+                icon: "󰖙"
+                title: "Sun"
             }
             Text {
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
                 text: root.statusText()
                 color: Qt.alpha(Theme.fg, 0.6)
-                font.family: Theme.fontFamily
-                font.pixelSize: Theme.cardSmallSize
+                font.family: Config.rightPanelFontFamily
+                font.pixelSize: 11
             }
         }
 
@@ -106,11 +100,11 @@ Rectangle {
 
                     const R = root.domeR
                     const a = root.domeAlpha
-                    const yh = root.domeTop + root.domeH                 // horizon
+                    const yh = root.domeTop + root.domeH          // horizon
                     const cx = width / 2
-                    const cy = yh + R * Math.sin(a)           // centre of the circle the dome belongs to
-                    const a1 = Math.PI + a                    // sunrise end
-                    const a2 = 2 * Math.PI - a                // sunset end
+                    const cy = yh + R * Math.sin(a)               // centre of the circle the dome belongs to
+                    const a1 = Math.PI + a                        // sunrise end
+                    const a2 = 2 * Math.PI - a                    // sunset end
                     const at = t => [cx + R * Math.cos(t), cy + R * Math.sin(t)]
                     const n = 64
 
@@ -175,8 +169,8 @@ Rectangle {
                 horizontalAlignment: Text.AlignHCenter
                 text: root.known ? Qt.formatTime(root.sunrise, "HH:mm") : "--:--"
                 color: Qt.alpha(Theme.fg, 0.7)
-                font.family: Theme.fontFamily
-                font.pixelSize: Theme.cardSmallSize
+                font.family: Config.rightPanelFontFamily
+                font.pixelSize: 10
             }
             Text {
                 x: parent.width / 2 + root.domeHalfWidth - 30
@@ -185,8 +179,8 @@ Rectangle {
                 horizontalAlignment: Text.AlignHCenter
                 text: root.known ? Qt.formatTime(root.sunset, "HH:mm") : "--:--"
                 color: Qt.alpha(Theme.fg, 0.7)
-                font.family: Theme.fontFamily
-                font.pixelSize: Theme.cardSmallSize
+                font.family: Config.rightPanelFontFamily
+                font.pixelSize: 10
             }
 
             // length of the whole day, centred under the dome
@@ -196,8 +190,8 @@ Rectangle {
                 visible: root.known
                 text: root.known ? root.fmtMinutes((root.sunset.getTime() - root.sunrise.getTime()) / 60000) : ""
                 color: Qt.alpha(Theme.fg, 0.5)
-                font.family: Theme.fontFamily
-                font.pixelSize: Theme.cardSmallSize
+                font.family: Config.rightPanelFontFamily
+                font.pixelSize: 10
             }
         }
     }

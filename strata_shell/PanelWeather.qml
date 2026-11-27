@@ -2,14 +2,12 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// Weather for one city. The city is picked from a dmenu prompt (this panel gets no
-// keyboard focus from the WM) and kept in a file until it is changed or cleared;
-// without a saved city, the location comes from the IP (ipapi.co). City search and
-// forecast use Open-Meteo. None of them needs an API key.
-Rectangle {
+// Weather for one city. The city is picked from a dmenu prompt (this panel gets no keyboard
+// focus from the WM) and kept in a file until it is changed or cleared; without a saved city,
+// the location comes from the IP (ipapi.co). City search and forecast use Open-Meteo, which
+// also gives the sunrise and sunset. None of them needs an API key.
+PanelCard {
     id: root
-
-    readonly property int pad: 12
 
     // location state
     property bool loadedSaved: false   // the saved city has been read, or there is none
@@ -27,8 +25,8 @@ Rectangle {
     property int hi: 0
     property int lo: 0
     property string updated: ""
-    property var sunrise: null
-    property var sunset: null
+    property var sunrise: null   // Date, read by PanelSun
+    property var sunset: null    // Date
 
     // city search state
     property string geoQuery: ""
@@ -40,9 +38,7 @@ Rectangle {
         lat.toFixed(4) + "&longitude=" + lon.toFixed(4) +
         "&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,sunrise,sunset&timezone=auto"
 
-    implicitHeight: col.implicitHeight + 2 * pad
-    radius: 8
-    color: Qt.alpha(Theme.fg, 0.07)
+    implicitHeight: col.implicitHeight + 24
 
     // WMO weather code -> English label and Nerd Font glyph
     function condition(c) {
@@ -268,24 +264,21 @@ Rectangle {
 
     Column {
         id: col
-        x: root.pad
-        y: root.pad
-        width: root.width - 2 * root.pad
-        spacing: 8
+        x: 12
+        y: 12
+        width: root.width - 24
+        spacing: 6
 
         // title on the left, city field on the right: a click asks for a city
         Item {
             width: parent.width
             height: 20
 
-            Text {
+            PanelTitle {
                 anchors.left: parent.left
                 anchors.verticalCenter: parent.verticalCenter
-                text: "WEATHER"
-                color: Qt.alpha(Theme.fg, 0.5)
-                font.family: Theme.fontFamily
-                font.pixelSize: Theme.cardSmallSize
-                font.letterSpacing: 1
+                icon: "󰖕"
+                title: "Weather"
             }
 
             Rectangle {
@@ -293,8 +286,8 @@ Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
                 width: 170
                 height: 20
-                radius: 4
-                color: cityMouse.containsMouse ? Qt.alpha(Theme.fg, 0.14) : Qt.alpha(Theme.fg, 0.08)
+                radius: 6
+                color: cityMouse.containsMouse ? Qt.alpha(Theme.fg, 0.12) : Qt.alpha(Theme.fg, 0.06)
 
                 Text {
                     anchors.fill: parent
@@ -304,8 +297,8 @@ Rectangle {
                     elide: Text.ElideRight
                     text: root.manual ? root.city : "Click to pick a city"
                     color: root.manual ? Theme.fg : Qt.alpha(Theme.fg, 0.4)
-                    font.family: Theme.fontFamily
-                    font.pixelSize: Theme.cardSmallSize
+                    font.family: Config.rightPanelFontFamily
+                    font.pixelSize: 11
                 }
 
                 MouseArea {
@@ -320,16 +313,16 @@ Rectangle {
         // temperature on the left, condition glyph on the right
         Item {
             width: parent.width
-            height: 46
+            height: 48
 
             Text {
                 anchors.left: parent.left
                 anchors.verticalCenter: parent.verticalCenter
                 text: root.weatherOk ? root.temp + " °C" : "--"
                 color: Theme.fg
-                font.family: Theme.fontFamily
-                font.pixelSize: 32
-                font.bold: true
+                font.family: Config.rightPanelFontFamily
+                font.pixelSize: 34
+                font.weight: Font.DemiBold
             }
             Text {
                 anchors.right: parent.right
@@ -337,7 +330,7 @@ Rectangle {
                 text: root.condition(root.code).icon
                 color: Theme.accent
                 font.family: Theme.iconFontFamily
-                font.pixelSize: 40
+                font.pixelSize: 36
             }
         }
 
@@ -349,16 +342,16 @@ Rectangle {
             Text {
                 text: root.condition(root.code).label
                 color: Theme.fg
-                font.family: Theme.fontFamily
-                font.pixelSize: Theme.cardTextSize
+                font.family: Config.rightPanelFontFamily
+                font.pixelSize: 12
             }
             Text {
                 anchors.right: parent.right
                 visible: root.weatherOk
                 text: "High " + root.hi + "°  Low " + root.lo + "°"
                 color: Qt.alpha(Theme.fg, 0.6)
-                font.family: Theme.fontFamily
-                font.pixelSize: Theme.cardSmallSize
+                font.family: Config.rightPanelFontFamily
+                font.pixelSize: 11
             }
         }
 
@@ -370,18 +363,19 @@ Rectangle {
             Text {
                 anchors.left: parent.left
                 text: root.statusText()
-                color: Qt.alpha(Theme.fg, 0.4)
-                font.family: Theme.fontFamily
-                font.pixelSize: Theme.cardSmallSize
+                color: Qt.alpha(Theme.fg, 0.45)
+                font.family: Config.rightPanelFontFamily
+                font.pixelSize: 10
             }
             Text {
                 anchors.right: parent.right
                 visible: root.manual
                 text: "Auto"
                 color: Theme.accent
-                font.family: Theme.fontFamily
-                font.pixelSize: Theme.cardSmallSize
-                font.bold: true
+                font.family: Config.rightPanelFontFamily
+                font.pixelSize: 10
+                font.weight: Font.DemiBold
+
                 MouseArea {
                     anchors.fill: parent
                     anchors.margins: -4

@@ -44,5 +44,11 @@ PanelSystem PanelSystem.qml
 PanelThermal PanelThermal.qml
 PanelNetwork PanelNetwork.qml
 PanelBluetooth PanelBluetooth.qml
+PanelCard PanelCard.qml
+PanelTitle PanelTitle.qml
+Ring Ring.qml
+BottomPopout BottomPopout.qml
+ThemePopout ThemePopout.qml
+ThemeTrigger ThemeTrigger.qml
 PanelWeather PanelWeather.qml
 PanelSun PanelSun.qml

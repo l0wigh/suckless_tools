@@ -46,6 +46,8 @@ Singleton {
     // Right Panel (slides out of the right bar)
     // ==========================================
     property int rightPanelWidth: 400
+    property string rightPanelFontFamily: "IBM Plex Sans"   // text font of the right panel modules
+    property int rightPanelRadius: 12                       // corner radius of the right panel cards
 
     // ==========================================
     // Animations & Timing (ms)
