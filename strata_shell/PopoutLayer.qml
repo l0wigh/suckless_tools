@@ -82,6 +82,9 @@ PopupWindow {
     Component.onDestruction: Popouts.removeLayer(root)
 
     function show(popout) {
+        // before it gets its new place: it opens right there, instead of moving over from the last one
+        if (!visible)
+            settled = false
         if (current !== popout) {
             current?.leave()
             current = popout
@@ -90,7 +93,6 @@ PopupWindow {
         open = true
         exitAnim.stop()
         if (!visible) {
-            settled = false
             reveal = composited ? 0 : 1
             recut(true, true)
             visible = true
