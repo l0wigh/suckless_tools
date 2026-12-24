@@ -28,6 +28,8 @@ PanelWindow {
         onTriggered: root.visible = true
     }
 
+    readonly property real hostY: (rightBarBody.Window.window?.y ?? 0) - (root.screen?.y ?? 0)
+
     // Main 12px vertical strip
     Rectangle {
         id: rightBarBody
@@ -45,7 +47,7 @@ PanelWindow {
     Shape {
         visible: Config.enableFrameBars
         x: 0
-        y: Config.topBarHeight
+        y: Config.topBarHeight - root.hostY
         width: Config.cornerRadius
         height: Config.cornerRadius
         preferredRendererType: Shape.CurveRenderer
@@ -70,7 +72,7 @@ PanelWindow {
     Shape {
         visible: Config.enableFrameBars
         x: 0
-        y: root.height - Config.bottomBarHeight - Config.cornerRadius
+        y: (root.screen?.height ?? root.height) - Config.bottomBarHeight - Config.cornerRadius - root.hostY
         width: Config.cornerRadius
         height: Config.cornerRadius
         preferredRendererType: Shape.CurveRenderer
