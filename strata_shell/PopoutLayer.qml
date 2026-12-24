@@ -216,9 +216,6 @@ PopupWindow {
         width: edge * sx
         height: root.cardHeight * sy
 
-        HoverHandler {
-            onHoveredChanged: if (root.current) root.current.cardHovered = hovered
-        }
         // clicks on the card do not close it
         MouseArea { anchors.fill: parent }
     }
@@ -236,6 +233,11 @@ PopupWindow {
             width: Math.max(0, card.width)
             height: card.height
             clip: true
+
+            // Around the contents: whatever reacts to the pointer in there keeps it from everything which is just below
+            HoverHandler {
+                onHoveredChanged: if (root.current) root.current.cardHovered = hovered
+            }
 
             // The contents are as large as they will be, and move along
             Item {
