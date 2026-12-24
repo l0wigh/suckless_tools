@@ -163,4 +163,9 @@ PanelWindow {
             }
         }
     }
+
+    // the card of all its popouts
+    PopoutLayer {
+        bar: root
+    }
 }

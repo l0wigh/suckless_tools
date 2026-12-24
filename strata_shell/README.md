@@ -6,7 +6,8 @@ Inspired by Fluorite's mineral and geometric aesthetics, Strata Shell provides a
 - **Unibody & Frame Mode Design**: Full desktop framing bars (`TopBar`, `BottomBar`, `RightBar`, and `Bar`) seamlessly joined with smooth concave corner fillets and harmonized corner radii.
 - **Centralized Configuration Manager (`Config.qml`)**: Global control of bar dimensions (`leftBarWidth`, `topBarHeight`, `bottomBarHeight`, `rightBarWidth`), frame mode toggling (`enableFrameBars`), global animation duration (`animDuration`), and dynamic corner radius linking (`cornerRadius` & `popoutCornerRadius`).
 - **Reactive & Geometric OSD (`Osd.qml`)**: On-Screen Display anchored flush to the top bar for Volume, Brightness, Wi-Fi status, MPRIS Media tracks, and Battery events. Features top-to-bottom sliding animations (`Translate { y }`) preserving concave corner fillets and rounded bottom edges, with global timing tied to `Config.animDuration`.
-- **Pure Geometric Popout Animations (`Popout.qml`)**: Fluid popouts using horizontal width expansion and shrinking transitions (`card.width`) tied to `Config.animDuration`, maintaining right corner radii completely visible without opacity fading or X11 edge clipping.
+- **Popouts which melt into the frame (`PopoutLayer.qml`, `Blob.qml`)**: All popouts of the left bar share one card. Hovering another module makes it glide over there and take the size of the next popout, stretching with its speed (`Jelly.qml`). Card and bars are joined with round fillets by a small shader. The theme picker and the right panel are drawn the same way. The idea comes from the [Caelestia shell](https://github.com/caelestia-dots/shell), the code does not. `popoutDuration`, `popoutJelly` (0 = no stretching or overshooting), `popoutSmoothing` and `popoutCornerRadius` of `Config.qml` adjust it. It needs picom, without it popouts are plain cards.
+- **Popouts out of the way**: One which is only hovered leaves the windows next to it usable. A click on its module pins it, then a click elsewhere closes it. `popoutClickThrough: false` makes it take the whole screen right away.
 - **Smart OSD Suppression**: Automatic suppression of redundant volume OSD popups when adjusting volume directly from bar modules or popout sliders (`Sys.suppressVolumeOSD()`).
 - **Minimalist Vertical Popouts (`VolumePopup.qml` & `BatteryPopup.qml`)**: Sleek vertical cards (72x200px) matching the OSD aesthetic, featuring refined 10px progress/volume bars, percentage-only headers, and smooth handleless direct-drag volume controls.
 - **Vertical Bar Modules (`BarModule.qml`)**: Vertical stacking (`Column`) of module icons and labels (volume/battery percentages), maintaining fixed bar width (34px) while expanding vertically.
@@ -60,6 +61,9 @@ sudo cmake --install build
 ---
 
 ## 🧩 Tools & Runtime Dependencies
+
+> The shader of the popouts is there compiled, by Qt 6.12. If an older Qt does not load it (popouts have square corners then, and the log mentions `blob.frag.qsb`), compile it with yours, the tool comes with *qtshadertools*:
+> `cd strata_shell/shaders && qsb --qt6 -o blob.frag.qsb blob.frag` (`qsb` may be in `/usr/lib64/qt6/bin` or `/usr/lib/qt6/bin`)
 
 Strata Shell interfaces with several Unix tools to display and control the environment:
 

@@ -24,6 +24,9 @@ WallpaperPicker WallpaperPicker.qml
 Battery Battery.qml
 BatteryPopup BatteryPopup.qml
 Popout Popout.qml
+PopoutLayer PopoutLayer.qml
+Blob Blob.qml
+Jelly Jelly.qml
 TweakSlider TweakSlider.qml
 Notifications Notifications.qml
 NotifPopup NotifPopup.qml
